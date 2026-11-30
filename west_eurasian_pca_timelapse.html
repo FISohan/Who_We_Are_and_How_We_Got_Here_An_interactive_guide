@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4faf2">
+  <title>The Making of Modern Europe — PCA Time-Lapse</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4faf2;
+      --surface: #ffffff;
+      --plot-bg: #f8fcf7;
+      --cline-fill: rgb(22 131 60 / 6%);
+      --cline-stroke: rgb(29 58 38 / 24%);
+      --grid-line: rgb(29 58 38 / 15%);
+      --ink: #1d3a26;
+      --muted: #58705e;
+      --border: #cfe3d1;
+      --accent: #16833c;
+      --accent-soft: rgb(22 131 60 / 12%);
+      --shadow: 0 12px 32px rgb(29 58 38 / 8%);
+      --present-dot: #9eb3a3;
+      --present-eu: #1d3a26;
+      --present-eu-ring: #ffffff;
+      --pop-a: #d95226;
+      --pop-b: #129872;
+      --pop-c: #cf4e88;
+      --pop-d: #5a59cf;
+      --pop-f: #cf9615;
+      --pop-ba: #152b1c;
+      --pop-ba-stroke: #16833c;
+      --ghost: #1d3a26;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #10231a;
+        --surface: #173127;
+        --plot-bg: #11251c;
+        --cline-fill: rgb(131 214 154 / 6%);
+        --cline-stroke: rgb(228 242 230 / 24%);
+        --grid-line: rgb(228 242 230 / 16%);
+        --ink: #e4f2e6;
+        --muted: #b3cbb8;
+        --border: #355a42;
+        --accent: #83d69a;
+        --accent-soft: rgb(131 214 154 / 14%);
+        --shadow: 0 12px 32px rgb(0 0 0 / 24%);
+        --present-dot: #657f6d;
+        --present-eu: #f2f8f3;
+        --present-eu-ring: #11251c;
+        --pop-a: #e8663a;
+        --pop-b: #24b88d;
+        --pop-c: #e06a9f;
+        --pop-d: #7776ea;
+        --pop-f: #eab93f;
+        --pop-ba: #f4f9f5;
+        --pop-ba-stroke: #83d69a;
+        --ghost: #e4f2e6;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #10231a;
+      --surface: #173127;
+      --plot-bg: #11251c;
+      --cline-fill: rgb(131 214 154 / 6%);
+      --cline-stroke: rgb(228 242 230 / 24%);
+      --grid-line: rgb(228 242 230 / 16%);
+      --ink: #e4f2e6;
+      --muted: #b3cbb8;
+      --border: #355a42;
+      --accent: #83d69a;
+      --accent-soft: rgb(131 214 154 / 14%);
+      --shadow: 0 12px 32px rgb(0 0 0 / 24%);
+      --present-dot: #657f6d;
+      --present-eu: #f2f8f3;
+      --present-eu-ring: #11251c;
+      --pop-a: #e8663a;
+      --pop-b: #24b88d;
+      --pop-c: #e06a9f;
+      --pop-d: #7776ea;
+      --pop-f: #eab93f;
+      --pop-ba: #f4f9f5;
+      --pop-ba-stroke: #83d69a;
+      --ghost: #e4f2e6;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    a { color: var(--accent); }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      width: min(100% - 32px, 1180px);
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 16px 0 12px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 16px;
+      margin-bottom: 10px;
+    }
+
+    .back-link {
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .pill-btn {
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    :root[data-theme="dark"] .pill-btn[aria-pressed="true"] {
+      color: #0e2117;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .pill-btn[aria-pressed="true"] {
+        color: #0e2117;
+      }
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    h1 {
+      margin: 0 0 6px;
+      font: 400 clamp(24px, 3.8vw, 36px)/1.12 Georgia, "Times New Roman", serif;
+      letter-spacing: -.02em;
+    }
+
+    .intro {
+      margin: 0;
+      max-width: 78ch;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    /* Controls strip */
+    .controls-bar {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .transport-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+
+    .transport-btns {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 650;
+      padding: 7px 15px;
+      cursor: pointer;
+    }
+    :root[data-theme="dark"] .btn-primary { color: #0e2117; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .btn-primary { color: #0e2117; }
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
+    .btn-secondary:disabled { opacity: .4; cursor: default; }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .scrubber-wrap {
+      display: grid;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .stage-stops {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .stop-btn {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      line-height: 1.25;
+      padding: 7px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease, color .15s ease;
+    }
+
+    .stop-btn strong {
+      display: block;
+      color: var(--ink);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stop-btn[aria-current="step"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    @media (max-width: 860px) {
+      .stage-stops {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 520px) {
+      .stage-stops {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Main interactive stage */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(290px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .stage-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .plot-card {
+      padding: 14px 16px 12px;
+    }
+
+    .plot-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px 14px;
+      margin-bottom: 6px;
+    }
+
+    .plot-head h2 {
+      margin: 0;
+      font: 400 clamp(19px, 2.3vw, 24px)/1.2 Georgia, "Times New Roman", serif;
+    }
+
+    .slice-pill {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plot-sub {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-key {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex: none;
+    }
+    .dot-key.filled { background: var(--ink); }
+    .dot-key.ring { border: 2px solid var(--muted); background: transparent; }
+    .dot-key.tiny { width: 5px; height: 5px; background: var(--present-dot); }
+    .dot-key.ghost { border: 1.5px dashed var(--ghost); background: transparent; }
+
+    .svg-frame {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--plot-bg);
+      overflow: hidden;
+    }
+
+    #pca-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .plot-takeaway {
+      margin: 12px 0 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 550;
+      color: var(--ink);
+    }
+
+    /* Sidebar story card */
+    .story-card {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .story-block h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .story-block p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .story-block p + p { margin-top: 8px; }
+
+    .recipe-box {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      display: grid;
+      gap: 10px;
+    }
+
+    .recipe-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .blocks-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .part-block {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      display: inline-flex;
+      overflow: hidden;
+      flex: none;
+    }
+
+    .part-block.split > span {
+      width: 50%;
+      height: 100%;
+      display: block;
+    }
+
+    .part-block.dashed {
+      border: 1.5px dashed var(--pop-a);
+      background: transparent;
+    }
+
+    .pop-list {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pop-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pop-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 750;
+      flex: none;
+    }
+
+    .inspector {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      background: var(--bg);
+      font-size: 13px;
+    }
+    .inspector strong { display: block; margin-bottom: 3px; color: var(--ink); }
+    .inspector span { color: var(--muted); }
+
+    /* 4-frame overview */
+    .overview-card {
+      padding: 18px;
+    }
+
+    .overview-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin: 10px 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+
+    .mini-panel {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--plot-bg);
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      font: inherit;
+      transition: border-color .15s ease, transform .15s ease;
+    }
+
+    .mini-panel:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .mini-panel h3 {
+      margin: 0 0 2px;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-panel p {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .mini-panel svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    /* Verification & sources section */
+    .sources-card {
+      margin-top: 20px;
+      margin-bottom: 36px;
+      padding: 20px;
+    }
+
+    .sources-card h2 {
+      margin: 0 0 8px;
+      font: 400 22px/1.25 Georgia, "Times New Roman", serif;
+    }
+
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .source-box {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 13.5px;
+    }
+
+    .source-box h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .source-box p, .source-box ul {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .source-box ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+    }
+
+    [hidden] { display: none !important; }
+
+    /* SVG typography & interactive hints */
+    .svg-label {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      fill: var(--ink);
+    }
+    .svg-muted {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      fill: var(--muted);
+    }
+    .cluster-hit {
+      cursor: pointer;
+    }
+
+    @keyframes ghostPulse {
+      0%, 100% { stroke-opacity: .85; transform: scale(1); }
+      50% { stroke-opacity: .35; transform: scale(1.06); }
+    }
+    .ghost-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ghostPulse 2.2s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="topbar">
+      <a class="back-link" href="index.html">← All interactive guides</a>
+      <div class="header-actions">
+        <div class="pill-group" role="group" aria-label="Visualization mode">
+          <button type="button" class="pill-btn" id="mode-player" aria-pressed="true">Time-Lapse Player</button>
+          <button type="button" class="pill-btn" id="mode-overview" aria-pressed="false">4-Frame Overview</button>
+        </div>
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">Theme: Auto</button>
+      </div>
+    </div>
+    <h1>The Making of Modern Europe: PCA Time-Lapse</h1>
+    <p class="intro">
+      From David Reich’s <em>Who We Are and How We Got Here</em>, Chapter 5 (pp. 102–110; Figure 15, pp. 104–105).
+      Watch ancient West Eurasian genomes move across the fixed map of ~800 present-day people as successive migrations mix and remix from ~10,000 years ago to the Bronze Age.
+    </p>
+  </header>
+
+  <main class="shell">
+    <section id="player-view" aria-label="Interactive time-lapse player">
+      <div class="controls-bar">
+        <div class="transport-row">
+          <div class="transport-btns">
+            <button type="button" class="btn-primary" id="play-btn">▶ Play time-lapse</button>
+            <button type="button" class="btn-secondary" id="prev-btn">← Prev</button>
+            <button type="button" class="btn-secondary" id="next-btn">Next →</button>
+            <button type="button" class="btn-secondary" id="restart-btn">↺ Reset</button>
+          </div>
+          <div class="speed-group">
+            <span>Speed:</span>
+            <div class="pill-group" role="group" aria-label="Playback speed">
+              <button type="button" class="pill-btn speed-btn" data-speed="0.75" aria-pressed="false">0.75×</button>
+              <button type="button" class="pill-btn speed-btn" data-speed="1" aria-pressed="true">1×</button>
+              <button type="button" class="pill-btn speed-btn" data-speed="1.5" aria-pressed="false">1.5×</button>
+            </div>
+          </div>
+        </div>
+        <div class="scrubber-wrap">
+          <input type="range" id="timeline-slider" min="0" max="5" step="0.005" value="0" aria-label="Time-lapse progress">
+          <div class="stage-stops" id="stage-stops"></div>
+        </div>
+      </div>
+
+      <div class="stage-grid">
+        <article class="card plot-card">
+          <div class="plot-head">
+            <h2 id="stage-title"></h2>
+            <span class="slice-pill" id="stage-pill"></span>
+          </div>
+          <p class="plot-sub" id="stage-subtitle"></p>
+          <div class="legend-bar" id="stage-legend"></div>
+          <div class="svg-frame">
+            <svg id="pca-svg" viewBox="0 0 760 630" role="img" aria-labelledby="stage-title stage-subtitle"></svg>
+          </div>
+          <p class="plot-takeaway" id="stage-takeaway"></p>
+        </article>
+
+        <aside class="card story-card">
+          <div id="story-content"></div>
+          <div class="inspector" id="inspector" aria-live="polite">
+            <strong>Inspect a population</strong>
+            <span>Hover or click any colored cluster on the plot to check its dates, ancestry makeup, and Chapter 5 source.</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="overview-view" class="card overview-card" hidden aria-label="Four-frame summary of Figure 15">
+      <div class="plot-head">
+        <h2>The time-lapse on one page</h2>
+        <span class="slice-pill">Figure 15 · pp. 104–105</span>
+      </div>
+      <p class="plot-sub">Four sequential slices of one fixed PCA plot. Select any frame to jump directly to it in the animated player.</p>
+      <div class="overview-legend">
+        <span class="legend-item"><i class="dot-key" style="background:var(--pop-a)"></i>A · Western hunter-gatherers</span>
+        <span class="legend-item"><i class="dot-key" style="background:var(--pop-b)"></i>B · Eastern hunter-gatherers</span>
+        <span class="legend-item"><i class="dot-key" style="background:var(--pop-c)"></i>C · Levantine farmers</span>
+        <span class="legend-item"><i class="dot-key" style="background:var(--pop-d)"></i>D · Iranian farmers</span>
+        <span class="legend-item"><i class="dot-key" style="background:var(--pop-f)"></i>Anatolian / European farmers</span>
+        <span class="legend-item"><i class="dot-key" style="background:linear-gradient(90deg,var(--pop-b) 50%,var(--pop-d) 50%)"></i>Steppe pastoralists (Yamnaya)</span>
+        <span class="legend-item"><i class="dot-key" style="background:var(--pop-ba);border:1.5px solid var(--pop-ba-stroke)"></i>Bronze Age Europeans</span>
+      </div>
+      <div class="overview-grid" id="overview-grid"></div>
+      <p class="plot-takeaway">Each new population is a mixture of earlier ones; people matching present-day Europeans appear only in the final frame (&lt;5,000 years ago).</p>
+    </section>
+
+    <section class="card sources-card" aria-label="Book source verification">
+      <h2>Verified Against Chapter 5 of the Book</h2>
+      <p class="intro">
+        Every slice, proportion, and date in this visualization was cross-checked directly against David Reich’s
+        <em>Who We Are and How We Got Here</em> (First Edition EPUB, Chapter 5: “The Making of Modern Europe”).
+      </p>
+      <div class="sources-grid">
+        <div class="source-box">
+          <h3>Primary Book Passages</h3>
+          <ul>
+            <li><strong>pp. 102–103 · The PCA frame &amp; time-lapse idea:</strong> After 2012 studies (Skoglund &amp; Jakobsson; Nick Patterson’s Three Population Test from Ch. 4) revealed an unexplained Ancient North Eurasian signal in northern Europeans, Iosif Lazaridis plotted ~600,000 variable genomic positions across close to 800 present-day West Eurasians—revealing two parallel lines (Europeans vs. Near Easterners) with a gap between them.</li>
+            <li><strong>pp. 104–106 · Figure 15 &amp; early farmers:</strong> ~10,000 years ago, four diverged populations (A, B, C, D) stood as far apart as Europeans and East Asians today. First European farmers (8,800–4,500 ya) retained ≥90% immigrant Anatolian ancestry; after a ~2,000-year delay (6,000–4,500 ya), later farmers gained ~20% extra hunter-gatherer ancestry.</li>
+            <li><strong>pp. 107–110 · The missing ingredient &amp; Corded Ware:</strong> Yamnaya steppe pastoralists crystallized 7,000–5,000 ya as a ~1:1 mix of B (eastern hunter-gatherers) and D-related (Iranian/Armenian-related) ancestry, then mixed with local farmers (~3:1 in Germany’s Corded Ware, ~4,900 ya) to place people onto today’s European cline for the first time.</li>
+          </ul>
+        </div>
+        <div class="source-box">
+          <h3>Scientific Papers Cited in Book Notes</h3>
+          <ul>
+            <li><strong>Figure 15 plot base (Notes on the Illustrations):</strong> I. Lazaridis et al., “Genetic Origins of the Minoans and Mycenaeans,” <em>Nature</em> 548 (2017): 214–218 (axes rotated to roughly align genetics and geography).</li>
+            <li><strong>Three-way European model (Ch. 5, n. 8):</strong> I. Lazaridis et al., <em>Nature</em> 513 (2014): 409–413.</li>
+            <li><strong>Steppe migration &amp; Corded Ware (Ch. 5, n. 9, 11, 21, 24–25):</strong> W. Haak et al., <em>Nature</em> 522 (2015): 207–211; M. E. Allentoft et al., <em>Nature</em> 522 (2015): 167–172; I. Mathieson et al., <em>Nature</em> 528 (2015): 499–503.</li>
+            <li><strong>Near Eastern farmers &amp; Caucasus link (Ch. 5, n. 22):</strong> I. Lazaridis et al., <em>Nature</em> 536 (2016): 419–424.</li>
+            <li><strong>Bell Beaker continuation (pp. 114–116, Fig. 16):</strong> After Corded Ware, Bell Beaker (~4,700 ya) spread steppe ancestry to Britain after ~4,500 ya, replacing ~90% of Stonehenge-era farmer ancestry (I. Olalde et al., <em>bioRxiv</em> 2017).</li>
+          </ul>
+        </div>
+        <div class="source-box">
+          <h3>Fidelity &amp; Interpretation Notes</h3>
+          <ul>
+            <li><strong>Vertical axis label:</strong> Printed Figure 15 literally labels the downward axis “More Asian ancestors,” while Reich’s prose on p. 104 describes the axis as “measuring the difference between Europe and the Near East.” Both are shown for clarity.</li>
+            <li><strong>Steppe timing split:</strong> Figure 15 groups both early farmers and steppe pastoralists in a single <em>9,000–5,000 ya</em> subpanel, whereas Chapter 5’s prose (pp. 108–109) specifies <em>7,000–5,000 ya</em> for the influx forming the Yamnaya; this time-lapse follows the prose chronology.</li>
+            <li><strong>PCA geometry caveat:</strong> On a PCA plot, a two-way mixture falls along the line connecting its sources, though not necessarily at the midpoint—exact ratios (1:1 for Yamnaya, 3:1 for Corded Ware) come from formal admixture statistics.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const PLOT = { x: 54, y: 22, w: 682, h: 562 };
+      const X = u => PLOT.x + (u / 100) * PLOT.w;
+      const Y = v => PLOT.y + (v / 100) * PLOT.h;
+      const CLINE_ANGLE = Math.atan2(-0.68 * PLOT.h, 1.0 * PLOT.w) * 180 / Math.PI;
+
+      // Deterministic PRNG for reproducible present-day West Eurasian cloud (~265 representative points)
+      let seed = 20170802;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const gauss = () => (rand() + rand() + rand() - 1.5) * 0.85;
+
+      const PRESENT_DOTS = [];
+      function addCloud(count, u0, v0, su, sv, slope, group) {
+        for (let i = 0; i < count; i++) {
+          const du = gauss() * su;
+          const dv = du * slope + gauss() * sv;
+          const u = Math.max(1.5, Math.min(98.5, u0 + du));
+          const v = Math.max(2.0, Math.min(98.0, v0 + dv));
+          PRESENT_DOTS.push({ u, v, group });
+        }
+      }
+
+      // European cline (~120 dots matching Fig. 15 & reference slides)
+      addCloud(18, 29, 43, 3.2, 2.8, -0.68, "eur");   // Sardinia / SW Europe
+      addCloud(34, 38, 38, 5.2, 3.8, -0.68, "eur");   // Southern / West Europe
+      addCloud(42, 48, 31, 5.8, 3.4, -0.68, "eur");   // Central / NW Europe
+      addCloud(28, 57, 25, 4.2, 2.5, -0.68, "eur");   // Northern Europe
+      addCloud(9,  69, 17, 4.0, 1.6, -0.68, "eur");   // Northeastern Europe edge
+
+      // Near Eastern cline (~150 dots)
+      addCloud(24, 13, 86, 8.0, 3.2, -0.68, "ne");    // Southern Near East
+      addCloud(36, 32, 73, 6.2, 3.8, -0.68, "ne");    // Levant / Central Near East
+      addCloud(26, 46, 58, 5.8, 3.6, -0.50, "ne");    // Eastern Mediterranean bridge
+      addCloud(48, 66, 57, 7.0, 4.4, -0.45, "ne");    // Northern Near East / Caucasus
+      addCloud(18, 86, 61, 6.2, 2.0, 0.12, "ne");     // Iranian / eastern tail
+      addCloud(5,  94, 31, 2.6, 1.2, -0.68, "ne");    // Upper-right edge
+
+      // Ancient samples (coordinates carefully calibrated to Fig. 15 & time_lapse_pca frames)
+      const POP_A = [
+        { u: 25.4, v: 4.5 }, { u: 25.2, v: 8.6 }, { u: 17.7, v: 15.6 },
+        { u: 30.4, v: 11.4 }, { u: 31.4, v: 16.5 }
+      ];
+      const POP_B = [
+        { u: 56.6, v: 13.7 }, { u: 62.6, v: 15.8 }, { u: 58.7, v: 19.6 }
+      ];
+      const POP_C = [
+        { u: 17.5, v: 76.2 }, { u: 17.5, v: 78.8 }, { u: 20.6, v: 78.8 },
+        { u: 20.6, v: 81.2 }, { u: 22.0, v: 71.0 }, { u: 24.4, v: 73.2 },
+        { u: 24.4, v: 76.4 }, { u: 26.8, v: 73.8 }, { u: 26.8, v: 76.2 },
+        { u: 27.6, v: 70.6 }, { u: 28.4, v: 72.8 }, { u: 29.2, v: 71.0 },
+        { u: 29.2, v: 73.2 }, { u: 30.2, v: 71.6 }, { u: 30.8, v: 69.2 },
+        { u: 32.0, v: 73.2 }, { u: 33.4, v: 67.6 }, { u: 28.5, v: 79.4 }
+      ];
+      const POP_D = [
+        { u: 63.0, v: 65.4 }, { u: 66.2, v: 65.4 }, { u: 66.4, v: 71.4 },
+        { u: 68.6, v: 71.4 }, { u: 70.2, v: 71.2 }, { u: 72.1, v: 70.5 },
+        { u: 82.8, v: 65.4 }, { u: 83.2, v: 67.4 }, { u: 80.7, v: 70.6 },
+        { u: 80.7, v: 73.0 }, { u: 81.8, v: 75.8 }, { u: 83.8, v: 77.2 },
+        { u: 83.5, v: 80.6 }, { u: 85.4, v: 78.6 }, { u: 85.6, v: 75.2 },
+        { u: 86.2, v: 71.6 }, { u: 88.4, v: 77.2 }, { u: 88.2, v: 69.2 },
+        { u: 78.8, v: 83.6 }
+      ];
+
+      // Farmers (9,000–5,000 ya): split into early farmers (first wave) and later farmers (6,000–4,500 ya, pulled toward A)
+      const POP_FARMERS_EARLY = [
+        { u: 28.0, v: 49.4 }, { u: 29.8, v: 49.0 }, { u: 28.5, v: 51.8 },
+        { u: 30.4, v: 51.2 }, { u: 32.2, v: 50.6 }, { u: 30.4, v: 53.2 },
+        { u: 32.0, v: 53.6 }, { u: 30.2, v: 55.2 }, { u: 33.6, v: 54.4 },
+        { u: 34.4, v: 55.8 }, { u: 32.4, v: 57.6 }, { u: 34.4, v: 58.2 },
+        { u: 36.8, v: 57.4 }, { u: 31.4, v: 59.6 }, { u: 33.4, v: 60.4 },
+        { u: 35.0, v: 60.6 }, { u: 31.4, v: 62.4 }, { u: 29.4, v: 60.0 },
+        { u: 27.6, v: 59.4 }, { u: 27.4, v: 61.6 }, { u: 25.4, v: 61.6 },
+        { u: 31.8, v: 64.2 }
+      ].map((p, i) => ({
+        ...p,
+        src: i % 5 === 0 ? { u: 26.5, v: 11.5 } : (i % 3 === 0 ? { u: 72.0, v: 71.5 } : { u: 27.5, v: 73.5 }),
+        late: false
+      }));
+
+      const POP_FARMERS_LATE = [
+        { u: 22.8, v: 40.6 }, { u: 24.4, v: 41.2 }, { u: 26.2, v: 39.2 },
+        { u: 27.5, v: 40.2 }, { u: 28.6, v: 41.6 }, { u: 24.0, v: 44.2 },
+        { u: 25.4, v: 43.2 }, { u: 26.8, v: 44.6 }, { u: 24.6, v: 46.8 },
+        { u: 26.8, v: 47.4 }, { u: 29.2, v: 44.0 }, { u: 30.0, v: 46.4 },
+        { u: 28.4, v: 46.2 }, { u: 23.0, v: 49.0 }, { u: 25.6, v: 49.0 },
+        { u: 24.2, v: 53.0 }
+      ].map((p, i) => ({
+        ...p,
+        src: i % 2 === 0 ? { u: 26.2, v: 12.0 } : { u: 30.5, v: 54.0 },
+        late: true
+      }));
+
+      const POP_FARMERS = [...POP_FARMERS_EARLY, ...POP_FARMERS_LATE];
+
+      // Steppe pastoralists (Yamnaya, 7,000–5,000 ya): ~1:1 B + D
+      const POP_YAMNAYA = [
+        { u: 68.4, v: 33.4 }, { u: 66.8, v: 34.8 }, { u: 69.2, v: 36.2 },
+        { u: 65.2, v: 35.8 }, { u: 67.4, v: 36.6 }, { u: 66.2, v: 38.4 },
+        { u: 64.8, v: 38.0 }, { u: 66.2, v: 40.6 }, { u: 63.2, v: 40.4 },
+        { u: 68.8, v: 38.8 }, { u: 70.6, v: 37.8 }, { u: 69.8, v: 40.2 },
+        { u: 64.8, v: 42.4 }, { u: 62.6, v: 37.2 }
+      ].map((p, i) => ({
+        ...p,
+        src: i % 2 === 0 ? { u: 59.5, v: 16.5 } : { u: 75.5, v: 70.5 }
+      }));
+
+      // Bronze Age Europeans (<5,000 ya): Corded Ware (~3:1 Yamnaya + Farmer) & descendants
+      const POP_BRONZE_EUR = [
+        { u: 41.2, v: 35.8 }, { u: 42.4, v: 37.8 }, { u: 43.2, v: 33.8 },
+        { u: 44.6, v: 35.6 }, { u: 45.8, v: 37.2 }, { u: 46.8, v: 32.8 },
+        { u: 47.0, v: 34.4 }, { u: 47.0, v: 36.4 }, { u: 47.2, v: 38.6 },
+        { u: 48.2, v: 39.8 }, { u: 49.0, v: 32.2 }, { u: 50.2, v: 34.2 },
+        { u: 50.4, v: 36.6 }, { u: 51.8, v: 38.4 }, { u: 52.8, v: 35.8 },
+        { u: 52.8, v: 33.0 }, { u: 54.0, v: 31.2 }, { u: 54.6, v: 33.4 },
+        { u: 54.4, v: 35.4 }, { u: 55.6, v: 34.6 }, { u: 56.6, v: 33.4 },
+        { u: 56.4, v: 37.2 }, { u: 57.6, v: 37.6 }, { u: 58.6, v: 36.8 },
+        { u: 58.4, v: 31.2 }, { u: 60.4, v: 32.2 }, { u: 60.4, v: 34.6 },
+        { u: 45.2, v: 42.2 }, { u: 46.2, v: 30.0 }, { u: 49.4, v: 29.8 }
+      ].map((p, i) => ({
+        ...p,
+        // 3 out of 4 originate from Yamnaya, 1 out of 4 from local farmers
+        src: i % 4 === 0 ? { u: 28.5, v: 46.0 } : { u: 66.8, v: 37.2 }
+      }));
+
+      // Bronze Age Levantines (<5,000 ya): C + D on Near Eastern Cline
+      const POP_BRONZE_LEV = [
+        { u: 36.8, v: 71.8, src: { u: 27.5, v: 73.5 } },
+        { u: 39.0, v: 73.6, src: { u: 72.0, v: 70.5 } }
+      ];
+
+      const CLUSTER_INFO = {
+        A: {
+          title: "A · Western European hunter-gatherers (~10,000 ya)",
+          body: "Indigenous Ice Age–descended foragers (expanded from southeastern Europe after ~14,000 ya). In PCA they plot beyond all present-day Europeans (pp. 104–105)."
+        },
+        B: {
+          title: "B · Eastern European hunter-gatherers (~10,000 ya)",
+          body: "Foragers of eastern Europe and the steppe edge, carrying Ancient North Eurasian affinity. Contributed half the ancestry of the Yamnaya (pp. 105, 108–109)."
+        },
+        C: {
+          title: "C · Levantine farmers (~10,000 ya)",
+          body: "Early agriculturalists of the Levant at the southwestern end of the Near Eastern cline (p. 105, Fig. 15)."
+        },
+        D: {
+          title: "D · Iranian farmers (~10,000 ya)",
+          body: "Early farmers of Iran and the Zagros region at the southeastern end of the Near Eastern cline; D-related groups via the Caucasus mixed 1:1 with B to form the Yamnaya (pp. 105, 108–109)."
+        },
+        F: {
+          title: "Anatolian & early European farmers (9,000–5,000 ya)",
+          body: "First European farmers retained ≥90% Anatolian immigrant ancestry; after a ~2,000-year delay (6,000–4,500 ya), later farmers shifted upward toward ~20% extra hunter-gatherer ancestry (pp. 105–106)."
+        },
+        Y: {
+          title: "Steppe pastoralists / Yamnaya (7,000–5,000 ya)",
+          body: "Formed on the steppe from a ~1:1 mix of eastern hunter-gatherers (B) and a southern population akin to Iran/Armenia (D-related), expanding across Eurasia with wagons and horses (pp. 107–109)."
+        },
+        BAE: {
+          title: "Bronze Age Europeans (<5,000 ya)",
+          body: "Beginning with the Corded Ware culture (~4,900 ya; ~3 parts Yamnaya + ~1 part local farmers in Germany), individuals with ancestry matching present-day Europeans first appear on the European cline (pp. 109–110)."
+        },
+        BAL: {
+          title: "Bronze Age Levantines (<5,000 ya)",
+          body: "In the Near East, Levantine farmers (C) and Iranian-related populations (D) likewise mixed to produce Bronze Age Levantines along the Near Eastern cline (Fig. 15, p. 105)."
+        }
+      };
+
+      const STAGES = [
+        {
+          id: 0,
+          stopLabel: "Frame",
+          stopSub: "Today",
+          title: "The frame: people living today",
+          pill: "Fixed coordinate frame · p. 103",
+          subtitle: "One dot = one person, placed by the mutation frequencies they carry across ~600,000 DNA positions.",
+          takeaway: "Today: Europeans lie on one line, Near Easterners on a parallel line, with a striking gap in between.",
+          legend: ["present"],
+          story: `
+            <div class="story-block">
+              <h3>What is plotted</h3>
+              <p>Close to <strong>800 present-day West Eurasians</strong>, measured at ~600,000 variable positions in the genome (~10,000× denser than Cavalli-Sforza’s 1994 maps).</p>
+              <p>The two axes are the first two principal components—combinations of mutation frequencies that best separate these individuals. Closer dots mean more similar ancestry.</p>
+            </div>
+            <div class="story-block">
+              <h3>What appears</h3>
+              <p>Two parallel diagonal bands: almost all Europeans on the upper-left <strong>European cline</strong>, almost all Near Easterners on the lower-right <strong>Near Eastern cline</strong>, and a gap between them.</p>
+              <p>This coordinate frame now stays fixed. Ancient genomes are projected onto it one time slice at a time.</p>
+            </div>
+          `
+        },
+        {
+          id: 1,
+          stopLabel: "~10,000 ya",
+          stopSub: "4 sources",
+          title: "~10,000 years ago: four diverged populations",
+          pill: "Slice 1 · Fig. 15, pp. 104–105",
+          subtitle: "The oldest slice of Figure 15 placed on the present-day frame.",
+          takeaway: "Four populations stand at the outer edges; where Europeans live today, nobody stands yet.",
+          legend: ["ancient", "present"],
+          story: `
+            <div class="story-block">
+              <h3>Four populations</h3>
+              <ul class="pop-list">
+                <li><span class="pop-badge" style="background:var(--pop-a)">A</span> Western European hunter-gatherers</li>
+                <li><span class="pop-badge" style="background:var(--pop-b)">B</span> Eastern European hunter-gatherers</li>
+                <li><span class="pop-badge" style="background:var(--pop-c)">C</span> Levantine farmers</li>
+                <li><span class="pop-badge" style="background:var(--pop-d)">D</span> Iranian farmers</li>
+              </ul>
+              <p style="margin-top:8px">These four groups were as genetically different from one another as present-day Europeans and East Asians are today.</p>
+            </div>
+            <div class="story-block">
+              <h3>Where they stand</h3>
+              <p><strong>A</strong> and <strong>B</strong> plot beyond present-day Europeans along the European side; <strong>C</strong> and <strong>D</strong> sit at opposite ends of the Near Eastern side.</p>
+              <p>Inside the cloud of present-day Europeans: <strong>no one</strong>.</p>
+            </div>
+          `
+        },
+        {
+          id: 2,
+          stopLabel: "9–5k ya",
+          stopSub: "Farmers",
+          title: "9,000–5,000 years ago: the farmers",
+          pill: "Slice 2 · Fig. 15, pp. 105–106",
+          subtitle: "Anatolian and early European farmers emerge between A, C, and D.",
+          takeaway: "The farmers stand where no one stood before, near the southern (Sardinian-like) end of today’s European line.",
+          legend: ["ancient", "earlier", "present"],
+          story: `
+            <div class="recipe-box">
+              <div class="recipe-title"><span>First farmers in Europe</span><span>8,800–4,500 ya</span></div>
+              <div class="blocks-row" aria-label="At least 9 of 10 parts immigrant farmer ancestry, at most 1 part hunter-gatherer">
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block dashed"></span>
+              </div>
+              <p style="margin:0;font-size:13px;color:var(--muted)">Greece → Iberia &amp; Germany: <strong>≥ 9 of 10 parts</strong> from the Anatolian immigrant source; ≤ 1 part from local hunter-gatherers.</p>
+            </div>
+            <div class="recipe-box">
+              <div class="recipe-title"><span>Later farmers</span><span>6,000–4,500 ya</span></div>
+              <div class="blocks-row" aria-label="About 2 of 10 parts extra western hunter-gatherer ancestry">
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+                <span class="part-block" style="background:var(--pop-a)"></span>
+                <span class="part-block" style="background:var(--pop-a)"></span>
+              </div>
+              <p style="margin:0;font-size:13px;color:var(--muted)">After a ~2,000-year delay, later farmers gain <strong>~20% extra hunter-gatherer ancestry</strong>, pulling upward toward A while unmixed A shrinks to isolated pockets.</p>
+            </div>
+          `
+        },
+        {
+          id: 3,
+          stopLabel: "Puzzle",
+          stopSub: "3rd source?",
+          title: "Two sources are not enough",
+          pill: "The 2012–2014 puzzle · pp. 102–103",
+          subtitle: "If Europeans were only hunter-gatherers (A) + farmers, where would they fall?",
+          takeaway: "Present-day Europeans lie far off the hunter-gatherer–farmer line: a third source arrived after 5,000 years ago.",
+          legend: ["earlier", "presentEu", "ghost"],
+          story: `
+            <div class="story-block">
+              <h3>The two-source model</h3>
+              <p>In 2012, it briefly seemed Europeans might simply be <strong>hunter-gatherers + farmers</strong> and nothing else.</p>
+              <p>On a PCA plot, any mixture of two populations must lie along the straight line connecting them.</p>
+            </div>
+            <div class="story-block">
+              <h3>The check fails</h3>
+              <p><strong>✓ Ancient farmers (8,000–5,000 ya):</strong> sit right on that line, with no Ancient North Eurasian ancestry.</p>
+              <p><strong>× Europeans today:</strong> spread far away to the northeast—the same pull Nick Patterson found in the <em>Three Population Test</em> (Ch. 4): <strong>Ancient North Eurasian</strong> ancestry absent before 5,000 ya.</p>
+            </div>
+          `
+        },
+        {
+          id: 4,
+          stopLabel: "7–5k ya",
+          stopSub: "Steppe",
+          title: "7,000–5,000 years ago, on the steppe: the missing ingredient",
+          pill: "Slice 3 · pp. 108–109",
+          subtitle: "Yamnaya steppe pastoralists crystallize from B and a D-related population.",
+          takeaway: "The ghost is found: Yamnaya = eastern hunter-gatherers (B) + Iranian/Armenian-related (D), about 1 : 1.",
+          legend: ["ancient", "earlier", "present"],
+          story: `
+            <div class="recipe-box">
+              <div class="recipe-title"><span>Yamnaya steppe pastoralists</span><span>1 : 1 mixture</span></div>
+              <div class="blocks-row" aria-label="1 part eastern hunter-gatherers B and 1 part D-related">
+                <span class="part-block" style="background:var(--pop-b)"></span>
+                <span class="part-block" style="background:var(--pop-d)"></span>
+              </div>
+              <p style="margin:0;font-size:13px;color:var(--muted)"><strong>1 part</strong> eastern European hunter-gatherers (B) + <strong>1 part</strong> southern ancestry akin to Iran and Armenia (D-related), entering steadily—probably via the Caucasus—from 7,000 to 5,000 ya.</p>
+            </div>
+            <div class="story-block">
+              <h3>Reading the plot carefully</h3>
+              <p>The Yamnaya cluster falls along the line between B and D, as a mixture must—though not at the geometric midpoint. PCA shows the <em>direction</em> of a mixture; the <strong>1 : 1 ratio</strong> comes from formal admixture statistics.</p>
+            </div>
+          `
+        },
+        {
+          id: 5,
+          stopLabel: "<5,000 ya",
+          stopSub: "Europe today",
+          title: "After 5,000 years ago: mixed populations mix again",
+          pill: "Slice 4 · Fig. 15, pp. 109–110",
+          subtitle: "Steppe pastoralists + European farmers → Bronze Age Europeans, directly on today’s European cline.",
+          takeaway: "Only after 5,000 ya does anyone stand among today’s Europeans; 5,000 years ago their main ancestors had not yet arrived.",
+          legend: ["ancient", "earlier", "present"],
+          story: `
+            <div class="recipe-box">
+              <div class="recipe-title"><span>Corded Ware, Germany</span><span>~4,900 ya</span></div>
+              <div class="blocks-row" aria-label="3 parts Yamnaya (each half B, half D) and 1 part local farmers">
+                <span class="part-block split"><span style="background:var(--pop-b)"></span><span style="background:var(--pop-d)"></span></span>
+                <span class="part-block split"><span style="background:var(--pop-b)"></span><span style="background:var(--pop-d)"></span></span>
+                <span class="part-block split"><span style="background:var(--pop-b)"></span><span style="background:var(--pop-d)"></span></span>
+                <span class="part-block" style="background:var(--pop-f)"></span>
+              </div>
+              <p style="margin:0;font-size:13px;color:var(--muted)"><strong>3 parts</strong> Yamnaya-related + <strong>1 part</strong> earlier local farmers. Each Yamnaya part is itself half B, half D: a mixture of mixtures.</p>
+            </div>
+            <div class="story-block">
+              <h3>First on today’s line</h3>
+              <p>Beginning with the <strong>Corded Ware culture (~4,900 ya)</strong>, individuals with ancestry like present-day Europeans appear for the first time.</p>
+              <p><strong>Near East parallel:</strong> Levantine farmers (C) + Iranian-related (D) likewise mixed to form <strong>Bronze Age Levantines</strong> on the Near Eastern cline.</p>
+            </div>
+          `
+        }
+      ];
+
+      // Helpers for SVG construction
+      const el = (tag, attrs = {}, text = null) => {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v !== null && v !== undefined) node.setAttribute(k, String(v));
+        }
+        if (text !== null) node.textContent = text;
+        return node;
+      };
+
+      const clamp01 = v => Math.max(0, Math.min(1, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = t => 1 - Math.pow(1 - clamp01(t), 3);
+      const easeInOut = t => {
+        const x = clamp01(t);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+
+      // Build static frame layers for a given SVG + clipId
+      function buildBaseFrame(svg, clipId, compact = false) {
+        const defs = el("defs");
+        const clip = el("clipPath", { id: clipId });
+        clip.appendChild(el("rect", { x: PLOT.x, y: PLOT.y, width: PLOT.w, height: PLOT.h }));
+        defs.appendChild(clip);
+
+        const markers = [
+          ["arrow-a", "var(--pop-a)"],
+          ["arrow-b", "var(--pop-b)"],
+          ["arrow-c", "var(--pop-c)"],
+          ["arrow-d", "var(--pop-d)"],
+          ["arrow-f", "var(--pop-f)"],
+          ["arrow-ghost", "var(--ghost)"]
+        ];
+        for (const [id, fill] of markers) {
+          const m = el("marker", {
+            id: `${clipId}-${id}`,
+            viewBox: "0 0 10 10",
+            refX: "8",
+            refY: "5",
+            markerWidth: compact ? "5" : "6.5",
+            markerHeight: compact ? "5" : "6.5",
+            orient: "auto-start-reverse"
+          });
+          m.appendChild(el("path", { d: "M 0 1.2 L 9 5 L 0 8.8 z", fill }));
+          defs.appendChild(m);
+        }
+        svg.appendChild(defs);
+
+        // Plot border & clipped content group
+        const clipped = el("g", { "clip-path": `url(#${clipId})` });
+
+        // Cline polygons
+        clipped.appendChild(el("polygon", {
+          points: `${X(0)},${Y(56)} ${X(82.35)},${Y(0)} ${X(100)},${Y(0)} ${X(100)},${Y(6)} ${X(0)},${Y(74)}`,
+          fill: "var(--cline-fill)"
+        }));
+        clipped.appendChild(el("polygon", {
+          points: `${X(0)},${Y(88)} ${X(100)},${Y(20)} ${X(100)},${Y(40)} ${X(11.76)},${Y(100)} ${X(0)},${Y(100)}`,
+          fill: "var(--cline-fill)"
+        }));
+
+        // Dashed cline boundaries
+        const dash = compact ? "3 3" : "5 5";
+        const clineLines = [
+          [0, 56, 82.35, 0],
+          [0, 74, 100, 6],
+          [0, 88, 100, 20],
+          [11.76, 100, 100, 40]
+        ];
+        for (const [u1, v1, u2, v2] of clineLines) {
+          clipped.appendChild(el("line", {
+            x1: X(u1), y1: Y(v1), x2: X(u2), y2: Y(v2),
+            stroke: "var(--cline-stroke)", "stroke-width": compact ? 1 : 1.2,
+            "stroke-dasharray": dash
+          }));
+        }
+
+        // Crosshairs
+        clipped.appendChild(el("line", {
+          x1: X(50), y1: PLOT.y, x2: X(50), y2: PLOT.y + PLOT.h,
+          stroke: "var(--grid-line)", "stroke-width": 1
+        }));
+        clipped.appendChild(el("line", {
+          x1: PLOT.x, y1: Y(50.5), x2: PLOT.x + PLOT.w, y2: Y(50.5),
+          stroke: "var(--grid-line)", "stroke-width": 1
+        }));
+
+        if (!compact) {
+          // Cline labels
+          const ecLabel = el("text", {
+            x: X(86), y: Y(8.8),
+            "text-anchor": "middle",
+            transform: `rotate(${CLINE_ANGLE} ${X(86)} ${Y(8.8)})`,
+            class: "svg-muted",
+            "font-size": "12",
+            "letter-spacing": "0.14em"
+          }, "EUROPEAN CLINE");
+          clipped.appendChild(ecLabel);
+
+          const necLabel = el("text", {
+            x: X(54.5), y: Y(78.4),
+            "text-anchor": "middle",
+            transform: `rotate(${CLINE_ANGLE} ${X(54.5)} ${Y(78.4)})`,
+            class: "svg-muted",
+            "font-size": "12",
+            "letter-spacing": "0.14em"
+          }, "NEAR EASTERN CLINE");
+          clipped.appendChild(necLabel);
+        }
+
+        svg.appendChild(clipped);
+
+        // Plot border
+        svg.appendChild(el("rect", {
+          x: PLOT.x, y: PLOT.y, width: PLOT.w, height: PLOT.h,
+          fill: "none", stroke: "var(--border)", "stroke-width": compact ? 1 : 1.25
+        }));
+
+        if (!compact) {
+          // Axis labels outside frame
+          svg.appendChild(el("text", {
+            x: X(20), y: PLOT.y + PLOT.h + 24,
+            "text-anchor": "middle", class: "svg-muted", "font-size": "12.5"
+          }, "← more southern or western ancestors"));
+
+          svg.appendChild(el("text", {
+            x: X(80), y: PLOT.y + PLOT.h + 24,
+            "text-anchor": "middle", class: "svg-muted", "font-size": "12.5"
+          }, "more northern or eastern ancestors →"));
+
+          const yTopX = 24, yTopY = Y(25);
+          svg.appendChild(el("text", {
+            x: yTopX, y: yTopY,
+            "text-anchor": "middle",
+            transform: `rotate(-90 ${yTopX} ${yTopY})`,
+            class: "svg-muted", "font-size": "12.5"
+          }, "more European ancestors →"));
+
+          const yBotX = 24, yBotY = Y(76);
+          svg.appendChild(el("text", {
+            x: yBotX, y: yBotY,
+            "text-anchor": "middle",
+            transform: `rotate(-90 ${yBotX} ${yBotY})`,
+            class: "svg-muted", "font-size": "12.5"
+          }, "← more Near Eastern (Asian in Fig. 15)"));
+        }
+
+        return clipped;
+      }
+
+      // Build main interactive SVG layers
+      const svg = document.getElementById("pca-svg");
+      const clipped = buildBaseFrame(svg, "main-plot", false);
+
+      // Present-day background cloud
+      const presentGroup = el("g", { id: "layer-present" });
+      const presentNodes = PRESENT_DOTS.map(d => {
+        const c = el("circle", {
+          cx: X(d.u), cy: Y(d.v), r: 1.9,
+          fill: "var(--present-dot)", opacity: 0.78
+        });
+        presentGroup.appendChild(c);
+        return { node: c, group: d.group };
+      });
+      clipped.appendChild(presentGroup);
+
+      // Region labels (Stage 0 mainly, cleanly faded as ancient slices appear)
+      const regionLabelsGroup = el("g", { id: "layer-regions" });
+      const REGIONS = [
+        [56.0, 12.8, "northern Europe"],
+        [21.5, 48.8, "southern Europe"],
+        [52.5, 53.8, "eastern Mediterranean"],
+        [81.5, 46.2, "northern Near East"],
+        [15.0, 77.5, "southern Near East"]
+      ];
+      for (const [u, v, txt] of REGIONS) {
+        regionLabelsGroup.appendChild(el("text", {
+          x: X(u), y: Y(v), "text-anchor": "middle",
+          class: "svg-label", "font-size": "13", "font-style": "italic", opacity: 0.85
+        }, txt));
+      }
+      clipped.appendChild(regionLabelsGroup);
+
+      // Puzzle layer (Stage 3: expected line, observed note, ghost ?)
+      const puzzleGroup = el("g", { id: "layer-puzzle", opacity: 0 });
+      const expectedLine = el("line", {
+        x1: X(25.8), y1: Y(11.5), x2: X(30.4), y2: Y(56.5),
+        stroke: "var(--pop-f)", "stroke-width": 2.4, "stroke-dasharray": "5 5"
+      });
+      puzzleGroup.appendChild(expectedLine);
+      const expectedText1 = el("text", {
+        x: X(10.5), y: Y(31), class: "svg-label", "font-size": "12.5", "font-weight": "700",
+        style: "fill:var(--pop-f)"
+      }, "EXPECTED");
+      const expectedText2 = el("text", {
+        x: X(10.5), y: Y(34), class: "svg-label", "font-size": "12", style: "fill:var(--pop-f)"
+      }, "every A + farmer");
+      const expectedText3 = el("text", {
+        x: X(10.5), y: Y(36.8), class: "svg-label", "font-size": "12", style: "fill:var(--pop-f)"
+      }, "mix lies on this line");
+      puzzleGroup.append(expectedText1, expectedText2, expectedText3);
+
+      const observedGroup = el("g");
+      observedGroup.appendChild(el("text", {
+        x: X(34.5), y: Y(19.2), class: "svg-label", "font-size": "12.5", "font-weight": "700"
+      }, "OBSERVED"));
+      observedGroup.appendChild(el("text", {
+        x: X(34.5), y: Y(22.0), class: "svg-label", "font-size": "12"
+      }, "northern Europeans lie"));
+      observedGroup.appendChild(el("text", {
+        x: X(34.5), y: Y(24.6), class: "svg-label", "font-size": "12"
+      }, "far off the line"));
+      observedGroup.appendChild(el("text", {
+        x: X(38.5), y: Y(56.2), class: "svg-label", "font-size": "12.5", "font-weight": "650",
+        style: "fill:var(--pop-f)"
+      }, "farmers"));
+      puzzleGroup.appendChild(observedGroup);
+
+      const ghostArrow = el("path", {
+        d: `M ${X(43)} ${Y(41.5)} Q ${X(54)} ${Y(37.5)} ${X(62.2)} ${Y(39)}`,
+        fill: "none", stroke: "var(--ghost)", "stroke-width": 2.2, "stroke-dasharray": "6 5",
+        "marker-end": "url(#main-plot-arrow-ghost)"
+      });
+      puzzleGroup.appendChild(ghostArrow);
+
+      const ghostWrap = el("g");
+      const ghostCircle = el("circle", {
+        cx: X(67.5), cy: Y(39.5), r: 24,
+        fill: "var(--plot-bg)", "fill-opacity": 0.45,
+        stroke: "var(--ghost)", "stroke-width": 2, "stroke-dasharray": "5 4",
+        class: "ghost-pulse"
+      });
+      const ghostQ = el("text", {
+        x: X(67.5), y: Y(40.7), "text-anchor": "middle",
+        class: "svg-label", "font-size": "20", "font-weight": "700"
+      }, "?");
+      const ghostCap1 = el("text", {
+        x: X(78.5), y: Y(45.5), class: "svg-label", "font-size": "12.5"
+      }, "a third source,");
+      const ghostCap2 = el("text", {
+        x: X(78.5), y: Y(48.3), class: "svg-label", "font-size": "12.5"
+      }, "unsampled");
+      ghostWrap.append(ghostCircle, ghostQ, ghostCap1, ghostCap2);
+      puzzleGroup.appendChild(ghostWrap);
+      clipped.appendChild(puzzleGroup);
+
+      // Mixing arrows layer
+      const arrowsGroup = el("g", { id: "layer-arrows" });
+      const makeArrow = (d, color, markerId, width = 2.3, dashed = false) => {
+        const p = el("path", {
+          d, fill: "none", stroke: color, "stroke-width": width,
+          "stroke-linecap": "round",
+          "marker-end": `url(#main-plot-${markerId})`,
+          ...(dashed ? { "stroke-dasharray": "4 4" } : {})
+        });
+        arrowsGroup.appendChild(p);
+        const len = p.getTotalLength ? p.getTotalLength() : 220;
+        return { node: p, len, dashed };
+      };
+
+      const arrFarmerA = makeArrow(`M ${X(26.6)} ${Y(16.5)} Q ${X(25.8)} ${Y(28)} ${X(26.8)} ${Y(37)}`, "var(--pop-a)", "arrow-a");
+      const arrFarmerC = makeArrow(`M ${X(28.0)} ${Y(69.5)} Q ${X(27.8)} ${Y(65.0)} ${X(29.4)} ${Y(62.2)}`, "var(--pop-c)", "arrow-c");
+      const arrFarmerD = makeArrow(`M ${X(70.5)} ${Y(68.2)} Q ${X(54.0)} ${Y(65.5)} ${X(42.5)} ${Y(57.8)}`, "var(--pop-d)", "arrow-d");
+
+      const arrYamLine = el("line", {
+        x1: X(59.5), y1: Y(18.0), x2: X(76.5), y2: Y(68.5),
+        stroke: "var(--muted)", "stroke-width": 1.3, "stroke-dasharray": "4 4", opacity: 0
+      });
+      arrowsGroup.appendChild(arrYamLine);
+      const arrYamB = makeArrow(`M ${X(61.0)} ${Y(20.5)} Q ${X(63.4)} ${Y(26.0)} ${X(64.8)} ${Y(31.5)}`, "var(--pop-b)", "arrow-b");
+      const arrYamD = makeArrow(`M ${X(76.2)} ${Y(65.5)} Q ${X(76.8)} ${Y(52.5)} ${X(68.2)} ${Y(42.5)}`, "var(--pop-d)", "arrow-d");
+
+      const arrBaF = makeArrow(`M ${X(31.5)} ${Y(41.5)} Q ${X(36.0)} ${Y(35.0)} ${X(43.8)} ${Y(36.4)}`, "var(--pop-f)", "arrow-f");
+      const arrBaY = makeArrow(`M ${X(65.0)} ${Y(36.5)} Q ${X(62.2)} ${Y(35.2)} ${X(59.4)} ${Y(35.8)}`, "var(--pop-b)", "arrow-b");
+      const arrLevC = makeArrow(`M ${X(31.0)} ${Y(72.5)} Q ${X(33.0)} ${Y(72.5)} ${X(35.0)} ${Y(72.5)}`, "var(--pop-c)", "arrow-c");
+      const arrLevD = makeArrow(`M ${X(66.5)} ${Y(69.5)} Q ${X(54.0)} ${Y(70.5)} ${X(40.8)} ${Y(73.4)}`, "var(--pop-d)", "arrow-d");
+      clipped.appendChild(arrowsGroup);
+
+      // Sample layers
+      const samplesGroup = el("g", { id: "layer-samples" });
+
+      function setGroupInteractive(g, active) {
+        g.style.pointerEvents = active ? "auto" : "none";
+        if (active) {
+          g.setAttribute("tabindex", "0");
+          g.removeAttribute("aria-hidden");
+        } else {
+          g.removeAttribute("tabindex");
+          g.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      function createPopNodes(points, popId, color, dualColor = null) {
+        const info = CLUSTER_INFO[popId];
+        const g = el("g", {
+          class: "cluster-hit",
+          "data-pop": popId,
+          role: "button",
+          "aria-hidden": "true",
+          "aria-label": info ? info.title : popId
+        });
+        const items = points.map(p => {
+          if (dualColor) {
+            const wrap = el("g");
+            const left = el("path", {
+              d: "M 0 -4.8 A 4.8 4.8 0 0 0 0 4.8 Z",
+              fill: color
+            });
+            const right = el("path", {
+              d: "M 0 -4.8 A 4.8 4.8 0 0 1 0 4.8 Z",
+              fill: dualColor
+            });
+            const ring = el("circle", {
+              cx: 0, cy: 0, r: 4.8,
+              fill: "none", stroke: color, "stroke-width": 1.6
+            });
+            wrap.append(left, right, ring);
+            g.appendChild(wrap);
+            return { ...p, wrap, left, right, ring, dual: true };
+          }
+          const c = el("circle", {
+            cx: X(p.u), cy: Y(p.v), r: 4.6,
+            fill: color, stroke: color, "stroke-width": 1.6
+          });
+          g.appendChild(c);
+          return { ...p, circle: c, dual: false };
+        });
+        g.addEventListener("mouseenter", () => inspectPop(popId));
+        g.addEventListener("focus", () => inspectPop(popId));
+        g.addEventListener("click", () => inspectPop(popId));
+        g.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            inspectPop(popId);
+          }
+        });
+        samplesGroup.appendChild(g);
+        return { g, items, color };
+      }
+
+      const nodesA = createPopNodes(POP_A, "A", "var(--pop-a)");
+      const nodesB = createPopNodes(POP_B, "B", "var(--pop-b)");
+      const nodesC = createPopNodes(POP_C, "C", "var(--pop-c)");
+      const nodesD = createPopNodes(POP_D, "D", "var(--pop-d)");
+      const nodesF = createPopNodes(POP_FARMERS, "F", "var(--pop-f)");
+      const nodesY = createPopNodes(POP_YAMNAYA, "Y", "var(--pop-b)", "var(--pop-d)");
+      const nodesBAE = createPopNodes(POP_BRONZE_EUR, "BAE", "var(--pop-ba)");
+      const nodesBAL = createPopNodes(POP_BRONZE_LEV, "BAL", "var(--pop-c)", "var(--pop-d)");
+      clipped.appendChild(samplesGroup);
+
+      // Annotations & Badges
+      const labelsGroup = el("g", { id: "layer-labels" });
+      function makeBadge(u, v, letter, color, title1, title2, tx, ty, popId) {
+        const g = el("g", { class: "cluster-hit", "data-pop": popId, opacity: 0, "aria-hidden": "true" });
+        g.appendChild(el("circle", { cx: X(u), cy: Y(v), r: 11.5, fill: color }));
+        g.appendChild(el("text", {
+          x: X(u), y: Y(v) + 4, "text-anchor": "middle",
+          fill: "#fff", "font-size": "12", "font-weight": "750",
+          "font-family": "system-ui, sans-serif"
+        }, letter));
+        if (title1) {
+          g.appendChild(el("text", {
+            x: X(tx), y: Y(ty), class: "svg-label", "font-size": "13.5", "font-weight": "600"
+          }, title1));
+        }
+        if (title2) {
+          g.appendChild(el("text", {
+            x: X(tx), y: Y(ty + 3.0), class: "svg-label", "font-size": "13.5", "font-weight": "600"
+          }, title2));
+        }
+        g.addEventListener("mouseenter", () => inspectPop(popId));
+        g.addEventListener("click", () => inspectPop(popId));
+        labelsGroup.appendChild(g);
+        return g;
+      }
+
+      const badgeA = makeBadge(38.5, 9.8, "A", "var(--pop-a)", "western European", "hunter-gatherers", 41.2, 8.8, "A");
+      const badgeB = makeBadge(66.5, 20.6, "B", "var(--pop-b)", "eastern European", "hunter-gatherers", 69.2, 19.6, "B");
+      const badgeC = makeBadge(4.5, 72.5, "C", "var(--pop-c)", "Levantine", "farmers", 7.2, 71.5, "C");
+      const badgeD = makeBadge(74.8, 86.2, "D", "var(--pop-d)", "Iranian farmers", "", 77.6, 87.0, "D");
+
+      const makeTextAnno = (u, v, line1, line2, popId, color = null, align = "start") => {
+        const g = el("g", { class: "cluster-hit", opacity: 0, "aria-hidden": "true" });
+        g.appendChild(el("text", {
+          x: X(u), y: Y(v), "text-anchor": align,
+          class: "svg-label", "font-size": "13", "font-weight": "650",
+          ...(color ? { style: `fill:${color}` } : {})
+        }, line1));
+        if (line2) {
+          g.appendChild(el("text", {
+            x: X(u), y: Y(v + 3.0), "text-anchor": align,
+            class: "svg-label", "font-size": "13", "font-weight": "650",
+            ...(color ? { style: `fill:${color}` } : {})
+          }, line2));
+        }
+        g.addEventListener("mouseenter", () => inspectPop(popId));
+        g.addEventListener("click", () => inspectPop(popId));
+        labelsGroup.appendChild(g);
+        return g;
+      };
+
+      const labelFarmers = makeTextAnno(37.5, 51.5, "Anatolian and early", "European farmers", "F", "var(--pop-f)");
+      const labelLatePull = makeTextAnno(3.2, 33.5, "later farmers, 6–4.5k ya:", "pulled toward A", "F", "var(--pop-f)");
+      const labelYamnaya = makeTextAnno(72.5, 38.5, "steppe pastoralists", "(Yamnaya)", "Y");
+      const labelBAE = makeTextAnno(48.5, 22.0, "Bronze Age Europeans", "(Corded Ware, ~4,900 ya)", "BAE", null, "middle");
+      const labelBAL = makeTextAnno(31.0, 82.5, "Bronze Age Levantines", "", "BAL", null, "middle");
+      clipped.appendChild(labelsGroup);
+
+      // Inspector helper (safe textContent update)
+      const inspector = document.getElementById("inspector");
+      function inspectPop(popId) {
+        const info = CLUSTER_INFO[popId];
+        if (!info) return;
+        const titleEl = document.createElement("strong");
+        titleEl.textContent = info.title;
+        const bodyEl = document.createElement("span");
+        bodyEl.textContent = info.body;
+        inspector.replaceChildren(titleEl, bodyEl);
+      }
+
+      // Apply continuous timeline state t in [0, 5]
+      function setDotStyle(groupObj, vis, hollowness, r = 4.5, strokeW = 1.6, useStrokeHighlight = false) {
+        groupObj.g.setAttribute("opacity", vis.toFixed(3));
+        setGroupInteractive(groupObj.g, vis > 0.08);
+        for (const item of groupObj.items) {
+          if (item.dual) {
+            item.left.setAttribute("opacity", (1 - hollowness).toFixed(3));
+            item.right.setAttribute("opacity", (1 - hollowness).toFixed(3));
+            item.ring.setAttribute("r", r.toFixed(2));
+            item.ring.setAttribute("stroke-width", strokeW.toFixed(2));
+            item.wrap.setAttribute("transform", `translate(${X(item.u).toFixed(1)}, ${Y(item.v).toFixed(1)})`);
+          } else {
+            item.circle.setAttribute("cx", X(item.u).toFixed(1));
+            item.circle.setAttribute("cy", Y(item.v).toFixed(1));
+            item.circle.setAttribute("r", r.toFixed(2));
+            item.circle.setAttribute("fill-opacity", (1 - hollowness).toFixed(3));
+            item.circle.setAttribute("stroke-width", strokeW.toFixed(2));
+            if (useStrokeHighlight) {
+              item.circle.setAttribute("stroke", "var(--pop-ba-stroke)");
+            }
+          }
+        }
+      }
+
+      function setStreamingGroup(groupObj, progress, hollowness, r = 4.6, useBaHighlight = false) {
+        const vis = clamp01(progress * 2.4);
+        groupObj.g.setAttribute("opacity", vis.toFixed(3));
+        setGroupInteractive(groupObj.g, vis > 0.08);
+        const n = Math.max(1, groupObj.items.length);
+        groupObj.items.forEach((item, idx) => {
+          const stagger = (idx / n) * 0.24;
+          const localP = clamp01((progress - stagger) / (1 - stagger));
+          const moveT = easeOutCubic(localP);
+          const u = lerp(item.src.u, item.u, moveT);
+          const v = lerp(item.src.v, item.v, moveT);
+          const dotAlpha = clamp01(localP * 3.2);
+          if (item.dual) {
+            item.wrap.setAttribute("opacity", dotAlpha.toFixed(3));
+            item.left.setAttribute("opacity", (1 - hollowness).toFixed(3));
+            item.right.setAttribute("opacity", (1 - hollowness).toFixed(3));
+            item.ring.setAttribute("r", r.toFixed(2));
+            item.wrap.setAttribute("transform", `translate(${X(u).toFixed(1)}, ${Y(v).toFixed(1)})`);
+          } else {
+            item.circle.setAttribute("opacity", dotAlpha.toFixed(3));
+            item.circle.setAttribute("cx", X(u).toFixed(1));
+            item.circle.setAttribute("cy", Y(v).toFixed(1));
+            item.circle.setAttribute("r", r.toFixed(2));
+            item.circle.setAttribute("fill-opacity", (1 - hollowness).toFixed(3));
+            if (useBaHighlight) {
+              item.circle.setAttribute("stroke", "var(--pop-ba-stroke)");
+              item.circle.setAttribute("stroke-width", "1.4");
+            }
+          }
+        });
+      }
+
+      function setArrowProgress(arr, vis, drawProgress) {
+        arr.node.setAttribute("opacity", clamp01(vis).toFixed(3));
+        if (!arr.dashed) {
+          const offset = arr.len * (1 - clamp01(drawProgress));
+          arr.node.setAttribute("stroke-dasharray", `${arr.len} ${arr.len}`);
+          arr.node.setAttribute("stroke-dashoffset", offset.toFixed(1));
+        }
+      }
+
+      let lastActiveIdx = -1;
+      function renderTimeline(t) {
+        // Clamp t in [0, 5]
+        t = Math.max(0, Math.min(5, t));
+
+        // 1. Present-day dots & European highlight in Stage 3 (around t=3)
+        const euBoost = clamp01(1 - Math.abs(t - 3) * 1.95);
+        const regOpacity = clamp01(1 - t * 2.4);
+        regionLabelsGroup.setAttribute("opacity", regOpacity.toFixed(3));
+
+        for (const d of presentNodes) {
+          if (d.group === "eur" && euBoost > 0.02) {
+            d.node.setAttribute("fill", euBoost > 0.35 ? "var(--present-eu)" : "var(--present-dot)");
+            d.node.setAttribute("r", (1.9 + euBoost * 0.95).toFixed(2));
+            d.node.setAttribute("opacity", (0.78 + euBoost * 0.22).toFixed(3));
+          } else {
+            d.node.setAttribute("fill", "var(--present-dot)");
+            d.node.setAttribute("r", "1.9");
+            d.node.setAttribute("opacity", (0.75 - euBoost * 0.28).toFixed(3));
+          }
+        }
+
+        // 2. A, B, C, D base clusters (radial pop-in during t in 0..1; B/C/D soften during Puzzle stage)
+        const abPop = easeOutCubic(clamp01(t * 1.25));
+        const cdPop = easeOutCubic(clamp01((t - 0.18) * 1.25));
+        const abcdHollow = easeInOut(clamp01((t - 1.0) * 1.4));
+        const abRadius = lerp(1.0, lerp(4.8, 3.9, abcdHollow), abPop);
+        const cdRadius = lerp(1.0, lerp(4.8, 3.9, abcdHollow), cdPop);
+        const bcdPuzzleDim = 1 - euBoost * 0.78;
+        setDotStyle(nodesA, abPop, abcdHollow, abRadius);
+        setDotStyle(nodesB, abPop * bcdPuzzleDim, abcdHollow, abRadius);
+        setDotStyle(nodesC, cdPop * bcdPuzzleDim, abcdHollow, cdRadius);
+        setDotStyle(nodesD, cdPop * bcdPuzzleDim, abcdHollow, cdRadius);
+
+        // Badges for A, B, C, D (keep A clear in Stage 3; B & D clear in Stage 4; no clutter in Stage 5)
+        const baseVisA = abPop * (1 - clamp01((t - 3.35) * 2.0));
+        const baseVisC = cdPop * (1 - clamp01((t - 2.2) * 2.5));
+        const stage4VisBD = clamp01((t - 3.45) * 2.0) * (1 - clamp01((t - 4.3) * 1.8));
+        const baseVisBD = abPop * (1 - clamp01((t - 2.2) * 2.5));
+        badgeA.setAttribute("opacity", baseVisA.toFixed(3));
+        badgeB.setAttribute("opacity", Math.max(baseVisBD, stage4VisBD).toFixed(3));
+        badgeC.setAttribute("opacity", baseVisC.toFixed(3));
+        badgeD.setAttribute("opacity", Math.max(cdPop * (1 - clamp01((t - 2.2) * 2.5)), stage4VisBD).toFixed(3));
+
+        // 3. Farmers (9,000–5,000 ya: emerges t in 1..2 with gentle stagger)
+        const farmerProg = clamp01(t - 1.0);
+        const farmerHollow = easeInOut(clamp01((t - 2.2) * 1.5));
+        const farmerVis = clamp01(farmerProg * 2.2);
+        nodesF.g.setAttribute("opacity", farmerVis.toFixed(3));
+        setGroupInteractive(nodesF.g, farmerVis > 0.08);
+        const nEarly = POP_FARMERS_EARLY.length;
+        const nLate = POP_FARMERS_LATE.length;
+        nodesF.items.forEach((item, idx) => {
+          const localP = item.late
+            ? clamp01((farmerProg - 0.35 - ((idx - nEarly) / nLate) * 0.14) / 0.52)
+            : clamp01((farmerProg - (idx / nEarly) * 0.16) / 0.62);
+          const m = easeOutCubic(localP);
+          const u = lerp(item.src.u, item.u, m);
+          const v = lerp(item.src.v, item.v, m);
+          item.circle.setAttribute("cx", X(u).toFixed(1));
+          item.circle.setAttribute("cy", Y(v).toFixed(1));
+          item.circle.setAttribute("r", lerp(4.5, 3.8, farmerHollow).toFixed(2));
+          item.circle.setAttribute("fill-opacity", (1 - farmerHollow).toFixed(3));
+          item.circle.setAttribute("opacity", clamp01(localP * 3).toFixed(3));
+        });
+
+        const fArrowVis = clamp01((t - 1.05) * 2.5) * (1 - clamp01((t - 2.15) * 2.5));
+        const fArrowDraw = clamp01((t - 1.0) * 1.4);
+        setArrowProgress(arrFarmerA, fArrowVis, fArrowDraw);
+        setArrowProgress(arrFarmerC, fArrowVis, fArrowDraw);
+        setArrowProgress(arrFarmerD, fArrowVis, fArrowDraw);
+
+        const stage2LabelOut = 1 - clamp01((t - 2.08) * 2.8);
+        labelFarmers.setAttribute("opacity", (clamp01((t - 1.35) * 2.2) * stage2LabelOut + clamp01((t - 4.4) * 2) * 0.85).toFixed(3));
+        labelLatePull.setAttribute("opacity", (clamp01((t - 1.65) * 2.4) * stage2LabelOut).toFixed(3));
+
+        // 4. Puzzle layer (t around 3, sequenced without overlapping adjacent stage labels)
+        puzzleGroup.setAttribute("opacity", euBoost.toFixed(3));
+        const puzSeq = clamp01((t - 2.45) * 1.85);
+        observedGroup.setAttribute("opacity", clamp01((puzSeq - 0.12) * 2.2).toFixed(3));
+        ghostArrow.setAttribute("opacity", clamp01((puzSeq - 0.28) * 2.2).toFixed(3));
+        ghostWrap.setAttribute("opacity", clamp01((puzSeq - 0.44) * 2.2).toFixed(3));
+
+        // 5. Yamnaya steppe pastoralists (t in 3..4)
+        const yamProg = clamp01(t - 3.0);
+        const yamHollow = easeInOut(clamp01((t - 4.15) * 1.6));
+        setStreamingGroup(nodesY, yamProg, yamHollow, lerp(4.7, 4.0, yamHollow));
+        const yArrowVis = clamp01((t - 3.05) * 2.5) * (1 - clamp01((t - 4.2) * 1.8));
+        const yArrowDraw = clamp01((t - 3.0) * 1.4);
+        arrYamLine.setAttribute("opacity", (yArrowVis * 0.7).toFixed(3));
+        setArrowProgress(arrYamB, yArrowVis, yArrowDraw);
+        setArrowProgress(arrYamD, yArrowVis, yArrowDraw);
+        labelYamnaya.setAttribute("opacity", (clamp01((t - 3.52) * 2.6) * (1 - clamp01((t - 4.2) * 1.8)) + clamp01((t - 4.4) * 2) * 0.85).toFixed(3));
+
+        // 6. Bronze Age Europeans & Levantines (t in 4..5)
+        const baProg = clamp01(t - 4.0);
+        setStreamingGroup(nodesBAE, baProg, 0, 4.7, true);
+        setStreamingGroup(nodesBAL, baProg, 0, 4.7, false);
+        const baArrowVis = clamp01((t - 4.05) * 2.5);
+        const baArrowDraw = clamp01((t - 4.0) * 1.4);
+        setArrowProgress(arrBaF, baArrowVis, baArrowDraw);
+        setArrowProgress(arrBaY, baArrowVis, baArrowDraw);
+        setArrowProgress(arrLevC, baArrowVis, baArrowDraw);
+        setArrowProgress(arrLevD, baArrowVis, baArrowDraw);
+        labelBAE.setAttribute("opacity", clamp01((t - 4.4) * 2.2).toFixed(3));
+        labelBAL.setAttribute("opacity", clamp01((t - 4.4) * 2.2).toFixed(3));
+
+        // Update story/title UI when nearest integer stage changes
+        const activeIdx = Math.round(t);
+        if (activeIdx !== lastActiveIdx) {
+          lastActiveIdx = activeIdx;
+          updateStageInfo(activeIdx);
+        }
+      }
+
+      const stageTitle = document.getElementById("stage-title");
+      const stagePill = document.getElementById("stage-pill");
+      const stageSub = document.getElementById("stage-subtitle");
+      const stageLegend = document.getElementById("stage-legend");
+      const stageTakeaway = document.getElementById("stage-takeaway");
+      const storyContent = document.getElementById("story-content");
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+
+      function updateStageInfo(idx) {
+        const s = STAGES[idx];
+        stageTitle.textContent = s.title;
+        stagePill.textContent = s.pill;
+        stageSub.textContent = s.subtitle;
+        stageTakeaway.textContent = s.takeaway;
+        storyContent.innerHTML = s.story;
+
+        const legendHtml = [];
+        if (s.legend.includes("ancient")) {
+          legendHtml.push(`<span class="legend-item"><i class="dot-key filled"></i>ancient genome, this slice</span>`);
+        }
+        if (s.legend.includes("earlier")) {
+          legendHtml.push(`<span class="legend-item"><i class="dot-key ring"></i>earlier slice</span>`);
+        }
+        if (s.legend.includes("present")) {
+          legendHtml.push(`<span class="legend-item"><i class="dot-key tiny"></i>living today</span>`);
+        }
+        if (s.legend.includes("presentEu")) {
+          legendHtml.push(`<span class="legend-item"><i class="dot-key filled"></i>living today (Europeans highlighted)</span>`);
+        }
+        if (s.legend.includes("ghost")) {
+          legendHtml.push(`<span class="legend-item"><i class="dot-key ghost"></i>ghost source</span>`);
+        }
+        stageLegend.innerHTML = legendHtml.join("");
+
+        document.querySelectorAll(".stop-btn").forEach((b, i) => {
+          b.setAttribute("aria-current", i === idx ? "step" : "false");
+        });
+        prevBtn.disabled = idx === 0;
+        nextBtn.disabled = idx === STAGES.length - 1;
+      }
+
+      // Build stage stop buttons
+      const stopsEl = document.getElementById("stage-stops");
+      STAGES.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "stop-btn";
+        b.innerHTML = `<strong>${i + 1} · ${s.stopLabel}</strong>${s.stopSub}`;
+        b.addEventListener("click", () => {
+          stopPlayback();
+          tweenTo(i);
+        });
+        stopsEl.appendChild(b);
+      });
+
+      // Playback & Tween state
+      const slider = document.getElementById("timeline-slider");
+      const playBtn = document.getElementById("play-btn");
+      let currentT = 0;
+      let isPlaying = false;
+      let playSpeed = 1;
+      let rafId = null;
+      let tweenRaf = null;
+
+      function setT(val) {
+        currentT = Math.max(0, Math.min(5, val));
+        slider.value = currentT;
+        renderTimeline(currentT);
+      }
+
+      function tweenTo(targetT, durationMs = 680) {
+        if (tweenRaf) cancelAnimationFrame(tweenRaf);
+        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReduced || Math.abs(targetT - currentT) < 0.01) {
+          setT(targetT);
+          return;
+        }
+        const startT = currentT;
+        const startTime = performance.now();
+        function step(now) {
+          const p = clamp01((now - startTime) / durationMs);
+          setT(lerp(startT, targetT, easeInOut(p)));
+          if (p < 1) {
+            tweenRaf = requestAnimationFrame(step);
+          } else {
+            tweenRaf = null;
+          }
+        }
+        tweenRaf = requestAnimationFrame(step);
+      }
+
+      function stopPlayback() {
+        isPlaying = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        playBtn.textContent = "▶ Play time-lapse";
+      }
+
+      function startPlayback() {
+        if (tweenRaf) {
+          cancelAnimationFrame(tweenRaf);
+          tweenRaf = null;
+        }
+        if (currentT >= 4.99) setT(0);
+        isPlaying = true;
+        playBtn.textContent = "⏸ Pause";
+        let lastTime = performance.now();
+        let dwellRemaining = 0;
+        let lastKeyPassed = Math.floor(currentT + 1e-6);
+
+        function tick(now) {
+          if (!isPlaying) return;
+          const dt = Math.min(0.1, (now - lastTime) / 1000) * playSpeed;
+          lastTime = now;
+
+          if (dwellRemaining > 0) {
+            dwellRemaining -= dt;
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+
+          const nextT = currentT + dt * 0.52;
+          const nextKey = Math.floor(nextT);
+          if (nextKey > lastKeyPassed && nextKey <= 5) {
+            lastKeyPassed = nextKey;
+            setT(nextKey);
+            if (nextKey === 5) {
+              stopPlayback();
+              return;
+            }
+            dwellRemaining = 2.3;
+          } else if (nextT >= 5) {
+            setT(5);
+            stopPlayback();
+            return;
+          } else {
+            setT(nextT);
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      playBtn.addEventListener("click", () => {
+        if (isPlaying) stopPlayback();
+        else startPlayback();
+      });
+
+      prevBtn.addEventListener("click", () => {
+        stopPlayback();
+        const target = Math.max(0, Math.ceil(currentT - 0.01) - 1);
+        tweenTo(target);
+      });
+
+      nextBtn.addEventListener("click", () => {
+        stopPlayback();
+        const target = Math.min(5, Math.floor(currentT + 0.01) + 1);
+        tweenTo(target);
+      });
+
+      document.getElementById("restart-btn").addEventListener("click", () => {
+        stopPlayback();
+        tweenTo(0, 450);
+      });
+
+      slider.addEventListener("input", () => {
+        stopPlayback();
+        if (tweenRaf) { cancelAnimationFrame(tweenRaf); tweenRaf = null; }
+        setT(parseFloat(slider.value));
+      });
+
+      document.querySelectorAll(".speed-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          playSpeed = parseFloat(b.dataset.speed);
+          document.querySelectorAll(".speed-btn").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+        });
+      });
+
+      // Keyboard shortcuts (only active when player view is visible & not inside another control)
+      document.addEventListener("keydown", e => {
+        if (playerView.hidden) return;
+        const tag = e.target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (e.code === "Space") {
+          if (tag === "BUTTON" || tag === "A" || e.target.getAttribute?.("role") === "button") return;
+          e.preventDefault();
+          playBtn.click();
+        } else if (e.code === "ArrowRight") {
+          e.preventDefault();
+          nextBtn.click();
+        } else if (e.code === "ArrowLeft") {
+          e.preventDefault();
+          prevBtn.click();
+        }
+      });
+
+      // Build 4-Frame Overview (matching slide 7)
+      const MINI_FRAMES = [
+        { stageIdx: 1, title: "1 · ~10,000 years ago", sub: "four populations at the edges" },
+        { stageIdx: 2, title: "2 · 9,000–5,000 years ago", sub: "farmers: A + C + D" },
+        { stageIdx: 4, title: "3 · 7,000–5,000 years ago", sub: "steppe pastoralists: B + D, 1 : 1" },
+        { stageIdx: 5, title: "4 · after 5,000 years ago", sub: "steppe + farmers → like today" }
+      ];
+
+      const overviewGrid = document.getElementById("overview-grid");
+      MINI_FRAMES.forEach((mf, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini-panel";
+        btn.innerHTML = `<h3>${mf.title}</h3><p>${mf.sub}</p>`;
+        const msvg = el("svg", { viewBox: "40 12 706 584", "aria-hidden": "true" });
+        const mc = buildBaseFrame(msvg, `mini-${idx}`, true);
+
+        // Background present-day cloud
+        for (const d of PRESENT_DOTS) {
+          mc.appendChild(el("circle", {
+            cx: X(d.u), cy: Y(d.v), r: 1.7, fill: "var(--present-dot)", opacity: 0.65
+          }));
+        }
+
+        const drawMiniDots = (pts, color, hollow, dual = null, strokeOverride = null) => {
+          for (const p of pts) {
+            if (dual && !hollow) {
+              const g = el("g", { transform: `translate(${X(p.u)}, ${Y(p.v)})` });
+              g.appendChild(el("path", { d: "M 0 -4.2 A 4.2 4.2 0 0 0 0 4.2 Z", fill: color }));
+              g.appendChild(el("path", { d: "M 0 -4.2 A 4.2 4.2 0 0 1 0 4.2 Z", fill: dual }));
+              mc.appendChild(g);
+            } else {
+              mc.appendChild(el("circle", {
+                cx: X(p.u), cy: Y(p.v), r: hollow ? 3.6 : 4.2,
+                fill: hollow ? "none" : color,
+                stroke: strokeOverride || color, "stroke-width": 1.4
+              }));
+            }
+          }
+        };
+
+        const addMiniArrow = (d, color, mid) => {
+          mc.appendChild(el("path", {
+            d, fill: "none", stroke: color, "stroke-width": 2.2,
+            "marker-end": `url(#mini-${idx}-${mid})`
+          }));
+        };
+
+        const s = mf.stageIdx;
+        drawMiniDots(POP_A, "var(--pop-a)", s > 1);
+        drawMiniDots(POP_B, "var(--pop-b)", s > 1);
+        drawMiniDots(POP_C, "var(--pop-c)", s > 1);
+        drawMiniDots(POP_D, "var(--pop-d)", s > 1);
+
+        if (s === 2) {
+          addMiniArrow(`M ${X(26.6)} ${Y(16.5)} Q ${X(25.8)} ${Y(28)} ${X(26.8)} ${Y(37)}`, "var(--pop-a)", "arrow-a");
+          addMiniArrow(`M ${X(28.0)} ${Y(69.5)} Q ${X(27.8)} ${Y(65.0)} ${X(29.4)} ${Y(62.2)}`, "var(--pop-c)", "arrow-c");
+          addMiniArrow(`M ${X(70.5)} ${Y(68.2)} Q ${X(54.0)} ${Y(65.5)} ${X(42.5)} ${Y(57.8)}`, "var(--pop-d)", "arrow-d");
+          drawMiniDots(POP_FARMERS, "var(--pop-f)", false);
+        } else if (s >= 4) {
+          drawMiniDots(POP_FARMERS, "var(--pop-f)", true);
+        }
+
+        if (s === 4) {
+          addMiniArrow(`M ${X(61.0)} ${Y(20.5)} Q ${X(63.4)} ${Y(26.0)} ${X(64.8)} ${Y(31.5)}`, "var(--pop-b)", "arrow-b");
+          addMiniArrow(`M ${X(76.2)} ${Y(65.5)} Q ${X(76.8)} ${Y(52.5)} ${X(68.2)} ${Y(42.5)}`, "var(--pop-d)", "arrow-d");
+          drawMiniDots(POP_YAMNAYA, "var(--pop-b)", false, "var(--pop-d)");
+        } else if (s === 5) {
+          drawMiniDots(POP_YAMNAYA, "var(--pop-b)", true);
+          addMiniArrow(`M ${X(31.5)} ${Y(41.5)} Q ${X(36.0)} ${Y(35.0)} ${X(43.8)} ${Y(36.4)}`, "var(--pop-f)", "arrow-f");
+          addMiniArrow(`M ${X(65.0)} ${Y(36.5)} Q ${X(62.2)} ${Y(35.2)} ${X(59.4)} ${Y(35.8)}`, "var(--pop-b)", "arrow-b");
+          addMiniArrow(`M ${X(31.0)} ${Y(72.5)} Q ${X(33.0)} ${Y(72.5)} ${X(35.0)} ${Y(72.5)}`, "var(--pop-c)", "arrow-c");
+          addMiniArrow(`M ${X(66.5)} ${Y(69.5)} Q ${X(54.0)} ${Y(70.5)} ${X(40.8)} ${Y(73.4)}`, "var(--pop-d)", "arrow-d");
+          drawMiniDots(POP_BRONZE_EUR, "var(--pop-ba)", false, null, "var(--pop-ba-stroke)");
+          drawMiniDots(POP_BRONZE_LEV, "var(--pop-c)", false, "var(--pop-d)");
+        }
+
+        btn.appendChild(msvg);
+        btn.addEventListener("click", () => {
+          setMode("player");
+          stopPlayback();
+          tweenTo(mf.stageIdx);
+        });
+        overviewGrid.appendChild(btn);
+      });
+
+      // Mode switch (Player vs 4-Frame Overview)
+      const modePlayer = document.getElementById("mode-player");
+      const modeOverview = document.getElementById("mode-overview");
+      const playerView = document.getElementById("player-view");
+      const overviewView = document.getElementById("overview-view");
+
+      function setMode(mode) {
+        const isPlayer = mode === "player";
+        playerView.hidden = !isPlayer;
+        overviewView.hidden = isPlayer;
+        modePlayer.setAttribute("aria-pressed", isPlayer ? "true" : "false");
+        modeOverview.setAttribute("aria-pressed", isPlayer ? "false" : "true");
+        if (!isPlayer) stopPlayback();
+      }
+
+      modePlayer.addEventListener("click", () => setMode("player"));
+      modeOverview.addEventListener("click", () => setMode("overview"));
+
+      // Theme toggle (Auto / Light / Dark)
+      const themeBtn = document.getElementById("theme-toggle");
+      const themes = ["auto", "light", "dark"];
+      let themeIdx = 0;
+      try {
+        const saved = localStorage.getItem("pca-theme");
+        if (saved && themes.includes(saved)) themeIdx = themes.indexOf(saved);
+      } catch (e) {}
+
+      function applyTheme() {
+        const t = themes[themeIdx];
+        if (t === "auto") document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", t);
+        themeBtn.textContent = `Theme: ${t[0].toUpperCase() + t.slice(1)}`;
+        try { localStorage.setItem("pca-theme", t); } catch (e) {}
+      }
+      themeBtn.addEventListener("click", () => {
+        themeIdx = (themeIdx + 1) % themes.length;
+        applyTheme();
+      });
+      applyTheme();
+
+      // Initial render
+      setT(0);
+    })();
+  </script>
+</body>
+</html>
